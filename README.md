@@ -1,36 +1,53 @@
 # Road-trip weather
 
-A small web app that shows the forecast along a car route, at the time you will reach each point.
+Weather, daylight and visibility for every stretch of a car journey, at the time you'll actually be there. It also finds the best time to leave in the next 15 days.
 
-**Open it:** https://samuraisid777.github.io/road-trip-weather/ (works on phones; use "Add to Home Screen" to keep it like an app).
+**Open it:** https://samuraisid777.github.io/road-trip-weather/. It works on phones; use "Add to Home Screen" to keep it like an app.
 
 ## What it does
 
-- Enter a start, a destination and a departure date and time (in the start's local time).
-- It finds the driving route and splits it into checkpoints (automatically, or every 10–100 km).
-- For each checkpoint it works out when you'll be there, adding a traffic margin and rest breaks. Then it looks up the hourly forecast for that place and time.
-- It shows the route on a map coloured by driving conditions, a temperature and rain chart by distance, and a table for every checkpoint.
-- Use the **departure slider** to move the start time by up to ±7 days. The bar strip scores every departure time across that range, so you can see the best windows at a glance. **Jump to best** picks the departure with the least bad weather. **Prefer daylight** also counts time driven after dark.
+- **Place search as you type.** A dropdown suggests cities, towns and addresses. "Use my location" fills in the start, and you can add up to 3 stops along the way.
+- **Timed forecast.** The route is split into checkpoints. For each one the app works out when you'll be there, adding a traffic margin and rest breaks (a break due in the last 30 minutes is skipped). It then shows that hour's forecast: weather, temperature and feels-like, chance of rain or snow, snowfall, wind and gusts, and visibility.
+- **Daylight and visibility.** It shows:
+  - how long you'll drive with the sun down, and where;
+  - sunrise and sunset along the route, and at the start and destination;
+  - every checkpoint labelled Daylight, Low sun, Twilight or Dark;
+  - sun-glare warnings when the sun is low and straight ahead in clear weather;
+  - the lowest visibility on the route (fog or haze) and where it is.
+- **When to leave.**
+  - A slider covers every start time from now to the end of the 15-day forecast.
+  - A bar for each hour shows how bad the weather would be along the way.
+  - "Best times to leave" lists the three best windows; "Prefer daylight" favours driving in daylight.
+- **Map, chart and table.**
+  - The map has checkpoints coloured by conditions.
+  - The chart shows temperature and rain by distance, with bands for conditions, light and visibility.
+  - The table has full details for every checkpoint.
+- **Share and recent trips.** "Share this trip" makes a link that opens the same trip. Recent trips are remembered on your device.
 
-Conditions are rated Good, Fair, Caution or Poor from the weather code (rain, snow, fog, thunderstorms), wind gusts (Fair from 31 mph / 50 km/h, Caution from 40 mph / 65 km/h, Poor from 56 mph / 90 km/h), visibility and ice risk. A rest break that would fall in the last 30 minutes of the drive is skipped.
+Conditions are rated Good, Fair, Caution or Poor, from:
 
-## Running it
+- the weather itself: rain, snow, fog and thunderstorms;
+- snowfall;
+- wind gusts: Fair from 31 mph / 50 km/h, Caution from 40 mph / 65 km/h, Poor from 56 mph / 90 km/h;
+- visibility;
+- ice risk (rain at about freezing);
+- low sun ahead.
 
-It is plain HTML, CSS and JavaScript with no build step and no API keys. Serve the folder with any static server:
+## Running it locally
+
+It is plain HTML, CSS and JavaScript with no build step and no API keys:
 
 ```sh
-cd route_weather
 python3 -m http.server 8080
 # open http://localhost:8080
 ```
 
-It also works on any static host, such as Firebase Hosting or GitHub Pages.
-
 ## Data sources (free, no key)
 
-- Geocoding: Nominatim (OpenStreetMap), with Open-Meteo geocoding as fallback. You can also type `lat,lon`.
+- Place search: Photon (komoot) and Open-Meteo geocoding, with Nominatim as a fallback. You can also type `lat,lon`.
 - Routing: the OSRM public demo server.
-- Weather: Open-Meteo hourly forecast, up to 16 days ahead.
-- Town names for checkpoints: BigDataCloud's client-side reverse geocoding.
+- Weather: Open-Meteo hourly forecast, today plus 15 days.
+- Town names for checkpoints and "Use my location": BigDataCloud's client-side reverse geocoding.
+- Sun position: calculated in the app.
 
-The public OSRM and Nominatim servers are for light use. For heavy traffic, host your own or switch to a paid provider in the `API` object in `app.js`.
+The public OSRM, Photon and Nominatim servers are meant for light use. For heavy traffic, switch providers in the `API` object in `app.js`.
