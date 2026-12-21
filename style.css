@@ -164,3 +164,63 @@ td small { display: block; color: var(--muted); font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 .light li b { display: inline; font-size: inherit; }
 .check { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 15px; }
+
+/* ---- stops with stay time ---- */
+.via-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+.stay { display: grid; gap: 2px; font-size: 13px; }
+.stay select { min-width: 150px; }
+details.more { margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+details.more summary { cursor: pointer; font-weight: 600; color: var(--brand); min-height: 32px; display: flex; align-items: center; }
+details.more .row { margin-top: 6px; align-items: start; }
+.hint { margin: 0; font-size: 14px; }
+select:disabled { opacity: .55; }
+.small { font-size: 14px; margin: 4px 0 8px; }
+.mt { margin-top: 8px; }
+
+/* ---- scenario buttons ---- */
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; background: var(--bg); color: var(--ink); padding: 0 12px; font-size: 15px; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed=true] { background: var(--brand); color: #fff; font-weight: 600; }
+
+/* ---- legends ---- */
+.legend b { color: var(--ink); font-weight: 600; margin-right: 2px; }
+.sw.s0, .sw.s1, .sw.s2, .sw.s3, .sw.sn { height: 10px; }
+.sw.cur-sw { background: transparent; outline: 2px solid var(--ink); height: 10px; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: middle; border: 1.5px solid #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .15); }
+.dot.ring { background: #fff; border: 2px solid #243046; }
+.map-legend { background: rgb(255 255 255 / .92); color: #13201b; padding: 6px 8px; border-radius: 8px; font-size: 12px; line-height: 1.6; display: grid; box-shadow: 0 1px 4px rgb(0 0 0 / .2); }
+
+/* ---- routes ---- */
+.routes { display: grid; gap: 8px; }
+.routes button { text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); line-height: 1.4; }
+.routes button b { display: block; }
+.routes button span { color: var(--muted); font-size: 14px; }
+.routes button.on { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand); }
+.routes .pill { font-size: 12px; padding: 1px 8px; }
+#routeNote a { color: var(--brand); font-weight: 600; }
+
+/* ---- forecast check & history ---- */
+.conf { margin-bottom: 12px; }
+.conf b, .cases b, .mcard b { display: block; font-size: 17px; }
+.conf > span, .cases > div > span, .mcard > span { color: var(--muted); font-size: 15px; }
+.cases .pill, .mcard .pill, .routes .pill { color: #fff; }
+.cases .pill.s1, .mcard .pill.s1, .routes .pill.s1 { color: #1d1600; }
+.cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 20px; margin: 10px 0 14px; }
+.cases > div, .mcard { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--bg); }
+.mgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.mcard .pill { font-size: 12px; padding: 1px 8px; }
+table.hist td small { display: block; }
+
+/* ---- charts ---- */
+.chart { height: 380px; }
+.chart.tl { height: 320px; }
+.chart .axt { font-size: 12px; font-weight: 600; fill: var(--muted); }
+.chart .strong { fill: var(--ink); font-weight: 600; }
+tr.stoprow td { background: light-dark(#fff4ec, #2a211b); }
+
+@media (max-width: 600px) {
+  .via-row { grid-template-columns: minmax(0, 1fr); }
+  .seg button { padding: 0 9px; font-size: 14px; }
+  .chart { height: 360px; }
+}

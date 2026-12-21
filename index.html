@@ -6,7 +6,7 @@
 <title>Road-trip weather</title>
 <meta name="theme-color" content="#0b5d4b">
 <meta name="apple-mobile-web-app-title" content="Trip weather">
-<meta name="description" content="See the forecast, daylight and visibility at every stretch of a car journey, timed to when you will actually be there, and find the best time to leave.">
+<meta name="description" content="See the forecast, daylight and visibility at every stretch of a car journey, timed to when you will actually be there, cross-checked across weather models and against 10 years of history.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -14,7 +14,7 @@
 <header class="top">
   <div class="wrap">
     <h1>Road-trip weather</h1>
-    <p>Weather, daylight and visibility for each stretch of your drive, at the time you'll actually get there. Find the best time to leave in the next 15 days.</p>
+    <p>Weather, daylight and visibility for each stretch of your drive, at the time you'll actually get there. Cross-checked across three forecast models and against 10 years of history.</p>
   </div>
 </header>
 
@@ -54,20 +54,36 @@
       </div>
       <label>Extra time for traffic
         <select id="traffic">
-          <option value="0">None</option>
+          <option value="0">0% (empty roads)</option>
+          <option value="5">+5%</option>
           <option value="10" selected>+10%</option>
+          <option value="15">+15%</option>
           <option value="20">+20%</option>
-          <option value="30">+30%</option>
-          <option value="50">+50%</option>
+          <option value="25">+25%</option>
+          <option value="35">+35% (heavy)</option>
+          <option value="50">+50% (very heavy)</option>
         </select>
       </label>
-      <label>Breaks
-        <select id="breaks">
+      <label>Break every
+        <select id="breakEvery">
           <option value="0">No breaks</option>
-          <option value="2:15">15 min every 2 h</option>
-          <option value="2:30" selected>30 min every 2 h</option>
-          <option value="3:30">30 min every 3 h</option>
-          <option value="4:45">45 min every 4 h</option>
+          <option value="1">1 h</option>
+          <option value="1.5">1 h 30 min</option>
+          <option value="2" selected>2 h</option>
+          <option value="2.5">2 h 30 min</option>
+          <option value="3">3 h</option>
+          <option value="4">4 h</option>
+        </select>
+      </label>
+      <label>Break length
+        <select id="breakLen">
+          <option value="10">10 min</option>
+          <option value="15">15 min</option>
+          <option value="20">20 min</option>
+          <option value="30" selected>30 min</option>
+          <option value="45">45 min</option>
+          <option value="60">1 h</option>
+          <option value="90">1 h 30 min</option>
         </select>
       </label>
       <label>Checkpoint every
@@ -86,6 +102,15 @@
         </select>
       </label>
     </div>
+    <details id="gbox" class="more">
+      <summary>Match Google Maps drive time (optional)</summary>
+      <div class="row">
+        <label>Drive time Google Maps shows
+          <input id="gtime" type="text" inputmode="text" placeholder="e.g. 8 h 15 min or 8:15">
+        </label>
+        <p class="muted hint">Free routing services don't know live traffic, so their times can be off. Open the trip in Google Maps (link under Route), type its time here, and every time on this page is scaled to match. Traffic % is then ignored, because Google's time includes it.</p>
+      </div>
+    </details>
     <div class="actions">
       <button type="submit" id="go" class="primary">Check the route</button>
       <button type="button" id="share" class="ghost" hidden>Share this trip</button>
@@ -103,16 +128,31 @@
           <div id="arriveLabel" class="muted"></div>
         </div>
         <div class="when-actions">
+          <div class="seg" id="scenario" role="group" aria-label="Forecast to plan for">
+            <button type="button" data-s="likely" aria-pressed="true">Most likely</button>
+            <button type="button" data-s="worst" aria-pressed="false">Worst case</button>
+            <button type="button" data-s="best" aria-pressed="false">Best case</button>
+          </div>
           <label class="check"><input id="daylight" type="checkbox"> Prefer daylight</label>
           <button type="button" id="reset" class="ghost">Back to my time</button>
         </div>
       </div>
+      <p id="scenarioNote" class="muted small"></p>
       <input id="shift" type="range" min="0" max="1" step="0.5" value="0" aria-label="Departure time">
       <div class="strip-label muted">Every bar is a departure time, from now to the end of the forecast. Taller means worse weather along the way; colour shows the worst spot.</div>
       <div id="strip" class="strip" role="list"></div>
       <div id="stripAxis" class="strip-axis muted"></div>
+      <div class="legend muted" aria-label="Bar colours">
+        <span><i class="sw s0"></i>Good</span><span><i class="sw s1"></i>Fair</span><span><i class="sw s2"></i>Caution</span><span><i class="sw s3"></i>Poor</span><span><i class="sw sn"></i>Beyond the forecast</span><span><i class="sw cur-sw"></i>Your departure</span>
+      </div>
       <h3>Best times to leave</h3>
       <div id="bestList" class="best"></div>
+    </div>
+
+    <div class="card">
+      <h2>Route</h2>
+      <div id="routes" class="routes"></div>
+      <p id="routeNote" class="muted small"></p>
     </div>
 
     <div id="summary" class="summary"></div>
@@ -125,17 +165,50 @@
     <div class="grid">
       <div class="card pad0"><div id="map" class="map"></div></div>
       <div class="card">
-        <h2>Along the way</h2>
-        <svg id="chart" class="chart" role="img" aria-label="Temperature, rain chance, conditions, daylight and visibility by distance"></svg>
+        <h2>Trip timeline</h2>
+        <p class="muted small">Distance travelled against the clock. Flat parts are breaks and stops.</p>
+        <svg id="timeline" class="chart tl" role="img" aria-label="Distance travelled over time, with daylight, breaks and stops"></svg>
         <div class="legend muted">
-          <span><i class="sw line"></i>Temperature</span>
-          <span><i class="sw bar"></i>Chance of rain or snow</span>
-          <span><i class="sw" style="background:var(--day)"></i>Daylight</span>
-          <span><i class="sw" style="background:var(--low)"></i>Low sun</span>
-          <span><i class="sw" style="background:var(--dusk)"></i>Twilight</span>
-          <span><i class="sw" style="background:var(--night)"></i>Dark</span>
+          <span><i class="sw line"></i>Your progress</span>
+          <span><i class="sw" style="background:var(--day);opacity:.6"></i>Daylight</span>
+          <span><i class="sw" style="background:var(--dusk);opacity:.6"></i>Twilight</span>
+          <span><i class="sw" style="background:var(--night);opacity:.6"></i>Dark</span>
+          <span><i class="dot s0"></i><i class="dot s1"></i><i class="dot s2"></i><i class="dot s3"></i>Checkpoint conditions</span>
         </div>
       </div>
+    </div>
+
+    <div class="card">
+      <h2>Along the way</h2>
+      <p class="muted small">By distance, with the time you reach each point underneath.</p>
+      <svg id="chart" class="chart" role="img" aria-label="Temperature, rain chance, conditions, daylight and visibility by distance and time"></svg>
+      <div class="legend muted">
+        <span><i class="sw line"></i>Temperature (left scale)</span>
+        <span><i class="sw bar"></i>Chance of rain or snow (right scale)</span>
+        <span><i class="sw band" style="background:repeating-linear-gradient(90deg,#9aa5b1 0 5px,transparent 5px 8px)"></i>Normal temperature range for the date</span>
+      </div>
+      <div class="legend muted">
+        <b>Road:</b>
+        <span><i class="sw s0"></i>Good</span><span><i class="sw s1"></i>Fair</span><span><i class="sw s2"></i>Caution</span><span><i class="sw s3"></i>Poor</span>
+      </div>
+      <div class="legend muted">
+        <b>Light:</b>
+        <span><i class="sw" style="background:var(--day)"></i>Daylight</span><span><i class="sw" style="background:var(--low)"></i>Low sun</span><span><i class="sw" style="background:var(--dusk)"></i>Twilight</span><span><i class="sw" style="background:var(--night)"></i>Dark</span><span><i class="dot" style="background:#d6336c"></i>Sun in your eyes</span>
+      </div>
+      <div class="legend muted">
+        <b>Visibility:</b>
+        <span><i class="sw" style="background:#cfe8ff"></i>10+ km</span><span><i class="sw" style="background:#9cc7ef"></i>5–10 km</span><span><i class="sw" style="background:#8d99a6"></i>2–5 km</span><span><i class="sw" style="background:#5f6b78"></i>1–2 km</span><span><i class="sw" style="background:#353d47"></i>under 1 km</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Forecast check</h2>
+      <div id="models" class="models"><p class="muted">Comparing weather models…</p></div>
+    </div>
+
+    <div class="card">
+      <h2>What's normal for these dates</h2>
+      <div id="history"><p class="muted">Loading 10 years of history…</p></div>
     </div>
 
     <div class="card">
@@ -143,7 +216,7 @@
       <div class="scroll">
         <table id="table" class="stack">
           <thead><tr>
-            <th>Distance</th><th>You're there</th><th>Place</th><th>Weather</th><th>Temp</th><th>Rain / snow</th><th>Wind</th><th>Visibility</th><th>Light</th><th>Conditions</th>
+            <th>Where and when</th><th>Place</th><th>Weather</th><th>Temp</th><th>Rain / snow</th><th>Wind</th><th>Visibility</th><th>Light</th><th>Conditions</th><th>Normal for the date</th>
           </tr></thead>
           <tbody></tbody>
         </table>
@@ -153,8 +226,8 @@
 </main>
 
 <footer class="wrap muted foot">
-  Routing by <a href="https://project-osrm.org/">OSRM</a> on <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> data ·
-  Weather by <a href="https://open-meteo.com/">Open-Meteo</a> · Place search by <a href="https://photon.komoot.io/">Photon</a>,
+  Routing by <a href="https://valhalla.github.io/valhalla/">Valhalla</a> (FOSSGIS) and <a href="https://project-osrm.org/">OSRM</a> on <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> data ·
+  Weather, models and history by <a href="https://open-meteo.com/">Open-Meteo</a> (ECMWF, NOAA GFS, DWD ICON, ERA5) · Place search by <a href="https://photon.komoot.io/">Photon</a>,
   Open-Meteo and <a href="https://nominatim.org/">Nominatim</a> · Town names by <a href="https://www.bigdatacloud.com/">BigDataCloud</a>.
   Forecasts reach 15 days ahead and get less certain the further out they go. Drive times are estimates.
 </footer>
