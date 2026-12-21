@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Road-trip weather</title>
+<meta name="theme-color" content="#0b5d4b">
+<meta name="apple-mobile-web-app-title" content="Trip weather">
+<meta name="description" content="See the forecast at every stretch of a car journey, timed to when you will actually be there, and compare departure times with a slider.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Road-trip weather</h1>
+    <p>The forecast for each stretch of your drive, at the time you'll actually get there. Slide the departure time to find the best window.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <form id="form" class="card form" autocomplete="off">
+    <div class="places">
+      <label>From
+        <input id="from" type="text" placeholder="e.g. Mumbai, or 19.07,72.87" required>
+      </label>
+      <button type="button" id="swap" class="ghost" title="Swap start and destination" aria-label="Swap start and destination">⇅</button>
+      <label>To
+        <input id="to" type="text" placeholder="e.g. Goa" required>
+      </label>
+    </div>
+    <div class="row">
+      <label>Departure (start's local time)
+        <input id="depart" type="datetime-local" required>
+      </label>
+      <label>Extra time for traffic
+        <select id="traffic">
+          <option value="0">None</option>
+          <option value="10" selected>+10%</option>
+          <option value="20">+20%</option>
+          <option value="30">+30%</option>
+          <option value="50">+50%</option>
+        </select>
+      </label>
+      <label>Breaks
+        <select id="breaks">
+          <option value="0">No breaks</option>
+          <option value="2:15">15 min every 2 h</option>
+          <option value="2:30" selected>30 min every 2 h</option>
+          <option value="3:30">30 min every 3 h</option>
+          <option value="4:45">45 min every 4 h</option>
+        </select>
+      </label>
+      <label>Checkpoint every
+        <select id="interval">
+          <option value="auto" selected>Auto</option>
+          <option value="10">10 km</option>
+          <option value="25">25 km</option>
+          <option value="50">50 km</option>
+          <option value="100">100 km</option>
+        </select>
+      </label>
+      <label>Units
+        <select id="units">
+          <option value="metric" selected>km, °C</option>
+          <option value="imperial">mi, °F</option>
+        </select>
+      </label>
+    </div>
+    <button type="submit" id="go" class="primary">Check the route</button>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+  </form>
+
+  <section id="results" hidden>
+    <div class="card when">
+      <div class="when-head">
+        <div>
+          <div class="muted">Departure</div>
+          <div id="departLabel" class="big"></div>
+          <div id="arriveLabel" class="muted"></div>
+        </div>
+        <div class="when-actions">
+          <label class="inline">Range
+            <select id="span">
+              <option value="24">± 1 day</option>
+              <option value="72" selected>± 3 days</option>
+              <option value="168">± 7 days</option>
+            </select>
+          </label>
+          <label class="inline check"><input id="daylight" type="checkbox"> Prefer daylight</label>
+          <button type="button" id="best" class="ghost">Jump to best</button>
+          <button type="button" id="reset" class="ghost">Reset</button>
+        </div>
+      </div>
+      <input id="shift" type="range" min="-72" max="72" step="0.5" value="0" aria-label="Shift departure time">
+      <div class="strip-label muted">Each bar is a departure time: taller means worse weather along the way. Tap a bar to pick it.</div>
+      <div id="strip" class="strip" role="list"></div>
+      <div id="stripAxis" class="strip-axis muted"></div>
+    </div>
+
+    <div id="summary" class="summary"></div>
+
+    <div class="grid">
+      <div class="card pad0"><div id="map" class="map"></div></div>
+      <div class="card">
+        <h2>Along the way</h2>
+        <svg id="chart" class="chart" role="img" aria-label="Temperature and rain chance by distance"></svg>
+        <div class="legend muted">
+          <span><i class="sw line"></i>Temperature</span>
+          <span><i class="sw bar"></i>Chance of rain</span>
+          <span><i class="sw band"></i>Driving conditions</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Checkpoint by checkpoint</h2>
+      <div class="scroll">
+        <table id="table" class="stack">
+          <thead><tr>
+            <th>Distance</th><th>You're there</th><th>Place</th><th>Weather</th><th>Temp</th><th>Rain</th><th>Wind</th><th>Visibility</th><th>Conditions</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap muted foot">
+  Routing by <a href="https://project-osrm.org/">OSRM</a> on <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> data ·
+  Weather by <a href="https://open-meteo.com/">Open-Meteo</a> · Places by <a href="https://nominatim.org/">Nominatim</a> and
+  <a href="https://www.bigdatacloud.com/">BigDataCloud</a>. Forecasts reach about 16 days ahead. Drive times are estimates.
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
